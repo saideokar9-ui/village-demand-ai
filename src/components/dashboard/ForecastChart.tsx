@@ -1,6 +1,6 @@
 import {
   Area,
-  AreaChart,
+  ComposedChart,
   CartesianGrid,
   Legend,
   Line,
@@ -22,7 +22,7 @@ export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
   return (
     <div className="h-[280px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+        <ComposedChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
           <defs>
             <linearGradient id="bandFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--color-chart-2)" stopOpacity={0.28} />
@@ -85,7 +85,7 @@ export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
             dot={{ r: 2.5 }}
             connectNulls
           />
-        </AreaChart>
+        </ComposedChart>
       </ResponsiveContainer>
     </div>
   );
