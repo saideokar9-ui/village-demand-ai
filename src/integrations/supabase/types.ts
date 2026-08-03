@@ -14,7 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      grains: {
+        Row: {
+          capacity_per_week: number
+          category: string
+          created_at: string
+          history: number[]
+          id: string
+          local_name: string
+          msp: number | null
+          name: string
+          price_per_unit: number
+          region: string
+          seasonality: number[]
+          slug: string
+          stock: number
+          unit: string
+        }
+        Insert: {
+          capacity_per_week?: number
+          category: string
+          created_at?: string
+          history: number[]
+          id?: string
+          local_name?: string
+          msp?: number | null
+          name: string
+          price_per_unit: number
+          region?: string
+          seasonality: number[]
+          slug: string
+          stock?: number
+          unit?: string
+        }
+        Update: {
+          capacity_per_week?: number
+          category?: string
+          created_at?: string
+          history?: number[]
+          id?: string
+          local_name?: string
+          msp?: number | null
+          name?: string
+          price_per_unit?: number
+          region?: string
+          seasonality?: number[]
+          slug?: string
+          stock?: number
+          unit?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
