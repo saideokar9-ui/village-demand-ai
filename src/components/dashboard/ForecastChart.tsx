@@ -75,6 +75,7 @@ export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
             strokeWidth={2.5}
             dot={false}
             connectNulls
+            isAnimationActive={false}
           />
           <Line
             type="monotone"
@@ -84,6 +85,7 @@ export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
             strokeDasharray="5 4"
             dot={{ r: 2.5 }}
             connectNulls
+            isAnimationActive={false}
           />
         </ComposedChart>
       </ResponsiveContainer>
