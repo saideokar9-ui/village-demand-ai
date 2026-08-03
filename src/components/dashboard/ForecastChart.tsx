@@ -12,12 +12,14 @@ import {
 import type { ProductForecast } from "@/lib/demand-data";
 
 export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
-  const data = forecast.points.map((p) => ({
+  const lastActual = forecast.points.filter((p) => p.actual !== undefined).length - 1;
+  const data = forecast.points.map((p, i) => ({
     label: p.label,
     actual: p.actual ?? null,
-    predicted: p.actual ? null : p.predicted,
-    band: p.actual ? null : [p.low, p.high],
+    predicted: p.actual === undefined ? p.predicted : i === lastActual ? p.actual : null,
+    band: p.actual === undefined || i === lastActual ? [p.low, p.high] : null,
   }));
+
 
   return (
     <div className="h-[280px] w-full">
