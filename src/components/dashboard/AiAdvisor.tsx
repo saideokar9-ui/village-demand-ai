@@ -28,17 +28,18 @@ export function AiAdvisor({ summary }: { summary: string }) {
           <h2 className="text-lg font-semibold text-primary-foreground">AI planning advisor</h2>
         </div>
         <p className="mt-1 text-sm text-primary-foreground/80">
-          Ask about production, pricing or stock — advice is generated from your live forecast.
+          Ask anything about this grain — advice is generated from its live forecast.
         </p>
       </div>
       <div className="space-y-3 p-5">
         <Textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="e.g. Should I increase saree production before the festival season?"
+          placeholder="e.g. Should I hold my stock or sell it in the mandi this month?"
           rows={3}
           className="resize-none"
         />
+
         <Button
           onClick={() => mutation.mutate(question)}
           disabled={mutation.isPending}

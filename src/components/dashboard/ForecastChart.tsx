@@ -9,9 +9,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { ProductForecast } from "@/lib/demand-data";
+import type { GrainForecast } from "@/lib/forecast";
 
-export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
+export function ForecastChart({ forecast }: { forecast: GrainForecast }) {
   const lastActual = forecast.points.filter((p) => p.actual !== undefined).length - 1;
   const data = forecast.points.map((p, i) => ({
     label: p.label,
@@ -20,14 +20,13 @@ export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
     band: p.actual === undefined || i === lastActual ? [p.low, p.high] : null,
   }));
 
-
   return (
-    <div className="h-[280px] w-full">
+    <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
           <defs>
             <linearGradient id="bandFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-chart-2)" stopOpacity={0.28} />
+              <stop offset="0%" stopColor="var(--color-chart-2)" stopOpacity={0.3} />
               <stop offset="100%" stopColor="var(--color-chart-2)" stopOpacity={0.04} />
             </linearGradient>
           </defs>
@@ -48,18 +47,22 @@ export function ForecastChart({ forecast }: { forecast: ProductForecast }) {
             contentStyle={{
               background: "var(--color-card)",
               border: "1px solid var(--color-border)",
-              borderRadius: "10px",
+              borderRadius: "12px",
               fontSize: "12px",
             }}
             formatter={(value: unknown, name: string) => {
               if (Array.isArray(value)) return [`${value[0]} – ${value[1]}`, "Confidence range"];
-              return [value as number, name === "actual" ? "Actual sales" : "AI forecast"];
+              return [value as number, name === "actual" ? "Actual demand" : "AI forecast"];
             }}
           />
           <Legend
             wrapperStyle={{ fontSize: "12px" }}
             formatter={(value) =>
-              value === "actual" ? "Actual sales" : value === "predicted" ? "AI forecast" : "Confidence range"
+              value === "actual"
+                ? "Actual demand"
+                : value === "predicted"
+                  ? "AI forecast"
+                  : "Confidence range"
             }
           />
           <Area
