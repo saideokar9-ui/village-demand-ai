@@ -157,3 +157,98 @@
   background-image: var(--gradient-harvest);
 }
 
+@utility hero-aurora {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--gradient-field);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -40% -20% auto -20%;
+    height: 140%;
+    background:
+      radial-gradient(45% 55% at 18% 20%, oklch(0.74 0.15 76 / 0.45), transparent 70%),
+      radial-gradient(40% 50% at 82% 10%, oklch(0.63 0.15 46 / 0.42), transparent 70%),
+      radial-gradient(50% 60% at 60% 95%, oklch(0.7 0.13 155 / 0.35), transparent 70%);
+    animation: aurora-drift 16s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(oklch(1 0 0 / 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.35;
+    mask-image: linear-gradient(180deg, oklch(0 0 0) 0%, transparent 85%);
+    pointer-events: none;
+  }
+}
+
+@utility glass-panel {
+  background-color: oklch(1 0 0 / 0.1);
+  border: 1px solid oklch(1 0 0 / 0.22);
+  border-radius: var(--radius-2xl);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+@utility lift-card {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@utility ring-glow {
+  box-shadow:
+    0 0 0 1px oklch(0.63 0.15 46 / 0.35),
+    0 0 34px -6px oklch(0.63 0.15 46 / 0.55);
+}
+
+@utility rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility shine-text {
+  background-image: linear-gradient(
+    100deg,
+    oklch(0.99 0.02 95) 20%,
+    oklch(0.86 0.13 76) 45%,
+    oklch(0.99 0.02 95) 70%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(5%, 3%, 0) scale(1.15);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shine {
+  to {
+    background-position: -220% 0;
+  }
+}
+
