@@ -179,9 +179,43 @@ function Home() {
 
         {result && !prediction.isPending ? <Result forecast={result} /> : null}
       </div>
+
+      <SiteFooter />
     </main>
   );
 }
+
+function SiteFooter() {
+  return (
+    <footer className="hero-aurora relative mt-20 overflow-hidden px-4 py-16 text-center sm:px-6">
+      <div className="relative z-10 mx-auto max-w-2xl">
+        <img
+          src={logoAsset.url}
+          alt="A+ Tech Sai logo"
+          className="mx-auto size-20 rounded-full border border-white/40 object-cover shadow-xl"
+        />
+        <p className="mt-5 text-xs font-medium uppercase tracking-[0.35em] text-primary-foreground/70">
+          Rural Growth Accelerator
+        </p>
+        <div className="glass-panel mx-auto mt-6 inline-flex flex-col items-center gap-1 px-8 py-5">
+          <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-primary-foreground/70">
+            Created by
+          </span>
+          <span className="shine-text font-display text-3xl font-semibold sm:text-4xl">
+            Sai Deokar
+          </span>
+          <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-primary-foreground/75">
+            <Sparkles className="size-3.5" /> Kopargaon Enterprise Solutions
+          </span>
+        </div>
+        <p className="mt-6 text-xs text-primary-foreground/60">
+          © {new Date().getFullYear()} GramForecast · AI demand intelligence for village enterprises
+        </p>
+      </div>
+    </footer>
+  );
+}
+
 
 function EmptyState() {
   return (
