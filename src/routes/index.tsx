@@ -77,9 +77,17 @@ function Home() {
   const result = prediction.data?.match ?? null;
 
   return (
-    <main className="pb-16">
-      <section className="hero-aurora px-4 pb-28 pt-12 sm:px-6 sm:pb-32 sm:pt-16">
+    <main className="pb-0">
+      <section className="hero-aurora relative px-4 pb-28 pt-12 sm:px-6 sm:pb-32 sm:pt-16">
+        <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+          <img
+            src={logoAsset.url}
+            alt="A+ Tech Sai — Kopargaon Enterprise Solutions logo"
+            className="size-14 rounded-full border border-white/40 object-cover shadow-lg backdrop-blur sm:size-20"
+          />
+        </div>
         <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
+
           <div className="glass-panel mx-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-primary-foreground">
             <Sparkles className="size-3.5" />
             AI demand intelligence for village enterprises
