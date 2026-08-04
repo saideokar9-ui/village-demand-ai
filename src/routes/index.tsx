@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listGrains, predictGrain } from "@/lib/grains.functions";
 import { CATEGORY_TRENDS, COMMON_TRENDS, formatINR, type GrainForecast } from "@/lib/forecast";
+import logoAsset from "@/assets/aplus-tech-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,9 +77,17 @@ function Home() {
   const result = prediction.data?.match ?? null;
 
   return (
-    <main className="pb-16">
-      <section className="hero-aurora px-4 pb-28 pt-12 sm:px-6 sm:pb-32 sm:pt-16">
+    <main className="pb-0">
+      <section className="hero-aurora relative px-4 pb-28 pt-12 sm:px-6 sm:pb-32 sm:pt-16">
+        <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+          <img
+            src={logoAsset.url}
+            alt="A+ Tech Sai — Kopargaon Enterprise Solutions logo"
+            className="size-14 rounded-full border border-white/40 object-cover shadow-lg backdrop-blur sm:size-20"
+          />
+        </div>
         <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
+
           <div className="glass-panel mx-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-primary-foreground">
             <Sparkles className="size-3.5" />
             AI demand intelligence for village enterprises
@@ -170,9 +179,43 @@ function Home() {
 
         {result && !prediction.isPending ? <Result forecast={result} /> : null}
       </div>
+
+      <SiteFooter />
     </main>
   );
 }
+
+function SiteFooter() {
+  return (
+    <footer className="hero-aurora relative mt-20 overflow-hidden px-4 py-16 text-center sm:px-6">
+      <div className="relative z-10 mx-auto max-w-2xl">
+        <img
+          src={logoAsset.url}
+          alt="A+ Tech Sai logo"
+          className="mx-auto size-20 rounded-full border border-white/40 object-cover shadow-xl"
+        />
+        <p className="mt-5 text-xs font-medium uppercase tracking-[0.35em] text-primary-foreground/70">
+          Rural Growth Accelerator
+        </p>
+        <div className="glass-panel mx-auto mt-6 inline-flex flex-col items-center gap-1 px-8 py-5">
+          <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-primary-foreground/70">
+            Created by
+          </span>
+          <span className="shine-text font-display text-3xl font-semibold sm:text-4xl">
+            Sai Deokar
+          </span>
+          <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-primary-foreground/75">
+            <Sparkles className="size-3.5" /> Kopargaon Enterprise Solutions
+          </span>
+        </div>
+        <p className="mt-6 text-xs text-primary-foreground/60">
+          © {new Date().getFullYear()} GramForecast · AI demand intelligence for village enterprises
+        </p>
+      </div>
+    </footer>
+  );
+}
+
 
 function EmptyState() {
   return (
