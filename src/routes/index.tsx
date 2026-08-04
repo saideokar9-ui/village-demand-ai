@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listGrains, predictGrain } from "@/lib/grains.functions";
 import { CATEGORY_TRENDS, COMMON_TRENDS, formatINR, type GrainForecast } from "@/lib/forecast";
+import logoAsset from "@/assets/aplus-tech-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
