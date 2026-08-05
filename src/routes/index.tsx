@@ -18,11 +18,18 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { ForecastChart } from "@/components/dashboard/ForecastChart";
-import { AiAdvisor } from "@/components/dashboard/AiAdvisor";
+import { FloatingAdvisor } from "@/components/dashboard/FloatingAdvisor";
+import { LandPlanner } from "@/components/dashboard/LandPlanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listGrains, predictGrain } from "@/lib/grains.functions";
-import { CATEGORY_TRENDS, COMMON_TRENDS, formatINR, type GrainForecast } from "@/lib/forecast";
+import {
+  CATEGORY_TRENDS,
+  COMMON_TRENDS,
+  formatINR,
+  type GrainForecast,
+  type LandPlan,
+} from "@/lib/forecast";
 import logoAsset from "@/assets/aplus-tech-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
