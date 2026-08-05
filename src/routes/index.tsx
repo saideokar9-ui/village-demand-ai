@@ -372,36 +372,35 @@ function Result({ forecast }: { forecast: GrainForecast }) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-        <div className="surface-card p-5">
-          <h3 className="text-lg font-semibold">Market trends for {g.category}s</h3>
-          <div className="mt-3 space-y-3">
-            {trends.map((t) => {
-              const up = t.impact.startsWith("+");
-              return (
-                <div
-                  key={t.signal}
-                  className="lift-card flex items-start gap-3 rounded-xl border border-border p-3"
-                >
-                  <span
-                    className={`rounded-lg px-2 py-1 text-xs font-semibold ${
-                      up ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive"
-                    }`}
-                  >
-                    {t.impact}
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">{t.signal}</p>
-                    <p className="text-sm text-muted-foreground">{t.detail}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <LandPlanner forecast={forecast} onPlanChange={onPlanChange} />
 
-        <AiAdvisor summary={summary} />
+      <div className="surface-card p-5">
+        <h3 className="text-lg font-semibold">Market trends for {g.category}s</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {trends.map((t) => {
+            const up = t.impact.startsWith("+");
+            return (
+              <div
+                key={t.signal}
+                className="lift-card flex items-start gap-3 rounded-xl border border-border p-3"
+              >
+                <span
+                  className={`rounded-lg px-2 py-1 text-xs font-semibold ${
+                    up ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive"
+                  }`}
+                >
+                  {t.impact}
+                </span>
+                <div>
+                  <p className="text-sm font-medium">{t.signal}</p>
+                  <p className="text-sm text-muted-foreground">{t.detail}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
+
     </div>
   );
 }
