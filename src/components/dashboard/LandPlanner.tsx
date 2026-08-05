@@ -1,0 +1,181 @@
+import { useMemo, useState } from "react";
+import { Sprout, Coins, Scale, Wallet, CalendarClock, Droplets } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  computeLandPlan,
+  formatINR,
+  LAND_UNITS,
+  type GrainForecast,
+  type LandPlan,
+  type LandUnit,
+} from "@/lib/forecast";
+
+export function LandPlanner({
+  forecast,
+  onPlanChange,
+}: {
+  forecast: GrainForecast;
+  onPlanChange?: (plan: LandPlan | null) => void;
+}) {
+  const [size, setSize] = useState("2");
+  const [unit, setUnit] = useState<LandUnit>("acre");
+
+  const acres = useMemo(() => {
+    const n = Number(size);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    const factor = LAND_UNITS.find((u) => u.value === unit)?.acres ?? 1;
+    return Math.min(n * factor, 5000);
+  }, [size, unit]);
+
+  const plan = useMemo(() => {
+    const p = acres > 0 ? computeLandPlan(forecast, acres) : null;
+    onPlanChange?.(p);
+    return p;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acres, forecast]);
+
+  const g = forecast.grain;
+
+  return (
+    <div className="surface-card overflow-hidden">
+      <div className="gradient-field flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <div>
+          <div className="flex items-center gap-2 text-primary-foreground">
+            <Sprout className="size-4" />
+            <h3 className="text-lg font-semibold text-primary-foreground">Your farm land plan</h3>
+          </div>
+          <p className="mt-1 text-sm text-primary-foreground/80">
+            Enter how much land you will sow with {g.name} — we build the full sowing, cost and
+            profit plan.
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-4 p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            value={size}
+            onChange={(e) => setSize(e.target.value)}
+            inputMode="decimal"
+            aria-label="Land size"
+            placeholder="e.g. 2.5"
+            className="w-32"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {LAND_UNITS.map((u) => (
+              <button
+                key={u.value}
+                onClick={() => setUnit(u.value)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  unit === u.value
+                    ? "border-accent bg-accent/15 text-accent"
+                    : "border-border bg-secondary hover:bg-accent/10"
+                }`}
+              >
+                {u.label}
+              </button>
+            ))}
+          </div>
+          {acres > 0 ? (
+            <span className="text-xs text-muted-foreground">= {acres.toFixed(2)} acres</span>
+          ) : null}
+        </div>
+
+        {!plan ? (
+          <p className="rounded-lg bg-secondary/50 px-3 py-2 text-sm text-muted-foreground">
+            Enter a land size above to generate your production plan.
+          </p>
+        ) : (
+          <>
+            <div className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2 lg:grid-cols-4">
+              <Cell
+                icon={<Scale className="size-4" />}
+                label="Expected harvest"
+                value={`${plan.expectedYield.toFixed(1)} ${g.unit}`}
+                sub={`${plan.lowYield.toFixed(1)}–${plan.highYield.toFixed(1)} range`}
+              />
+              <Cell
+                icon={<Wallet className="size-4" />}
+                label="Input cost"
+                value={formatINR(plan.inputCost)}
+                sub={`${Math.round(plan.seedKg)} kg seed needed`}
+              />
+              <Cell
+                icon={<Coins className="size-4" />}
+                label="Net profit"
+                value={formatINR(plan.netProfit)}
+                sub={`${formatINR(plan.profitPerAcre)}/acre`}
+                positive={plan.netProfit >= 0}
+              />
+              <Cell
+                icon={<CalendarClock className="size-4" />}
+                label="Harvest around"
+                value={plan.harvestDate}
+                sub={`${plan.spec.daysToHarvest} days crop`}
+              />
+            </div>
+
+            <div className="rounded-xl bg-secondary/50 px-4 py-3 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-medium">Covers of forecast demand</span>
+                <span className="font-semibold">{Math.round(plan.demandCoveragePct)}%</span>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
+                <div
+                  className="h-full rounded-full gradient-harvest"
+                  style={{ width: `${Math.min(100, plan.demandCoveragePct)}%` }}
+                />
+              </div>
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Droplets className="size-3.5" /> {plan.spec.waterNeed} · sowing window{" "}
+                {plan.spec.sowingWindow}
+              </p>
+            </div>
+
+            <ul className="space-y-2.5">
+              {plan.steps.map((s, i) => (
+                <li key={i} className="flex gap-2.5 rounded-xl bg-secondary/40 px-3 py-2.5 text-sm">
+                  <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full gradient-harvest text-[11px] font-semibold text-accent-foreground">
+                    {i + 1}
+                  </span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Cell({
+  icon,
+  label,
+  value,
+  sub,
+  positive,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  sub?: string;
+  positive?: boolean;
+}) {
+  return (
+    <div className="bg-card p-4">
+      <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        {label}
+        <span className="text-accent">{icon}</span>
+      </div>
+      <p
+        className={`mt-2 font-display text-xl font-semibold ${
+          positive === false ? "text-destructive" : ""
+        }`}
+      >
+        {value}
+      </p>
+      {sub ? <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p> : null}
+    </div>
+  );
+}
