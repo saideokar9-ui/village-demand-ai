@@ -320,7 +320,7 @@ export function computeLandPlan(forecast: GrainForecast, acres: number): LandPla
   const harvestDate = `${MONTHS[harvest.getMonth()]} ${harvest.getFullYear()}`;
 
   const steps: string[] = [
-    `Sow ${acres.toFixed(2)} acres in the ${spec.sowingWindow} window using about ${Math.round(spec.seedKg ?? acres * spec.seedKgPerAcre)} kg of certified seed.`,
+    `Sow ${acres.toFixed(2)} acres in the ${spec.sowingWindow} window using about ${Math.round(acres * spec.seedKgPerAcre)} kg of certified seed.`,
     `Budget ${formatINR(inputCost)} for seed, fertiliser, labour and irrigation (${spec.waterNeed}).`,
     `Expect ${expectedYield.toFixed(1)} ${g.unit} at harvest around ${harvestDate} (range ${lowYield.toFixed(1)}–${highYield.toFixed(1)}).`,
   ];
