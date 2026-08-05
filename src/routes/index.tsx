@@ -186,13 +186,17 @@ function Home() {
 
         {!prediction.isPending && !prediction.data ? <EmptyState /> : null}
 
-        {result && !prediction.isPending ? <Result forecast={result} /> : null}
+        {result && !prediction.isPending ? (
+          <Result forecast={result} onPlanChange={setLandPlan} />
+        ) : null}
       </div>
 
       <SiteFooter />
+      <FloatingAdvisor summary={advisorSummary} />
     </main>
   );
 }
+
 
 function SiteFooter() {
   return (
