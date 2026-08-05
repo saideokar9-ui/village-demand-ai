@@ -236,3 +236,135 @@ export function formatINR(value: number) {
   if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
   return `₹${Math.round(value)}`;
 }
+
+/* ---------------- Farm land planning ---------------- */
+
+export type LandUnit = "acre" | "hectare" | "bigha" | "guntha";
+
+export const LAND_UNITS: { value: LandUnit; label: string; acres: number }[] = [
+  { value: "acre", label: "Acre", acres: 1 },
+  { value: "hectare", label: "Hectare", acres: 2.47 },
+  { value: "bigha", label: "Bigha", acres: 0.62 },
+  { value: "guntha", label: "Guntha", acres: 0.025 },
+];
+
+type AgroSpec = {
+  yieldPerAcre: number; // quintals
+  seedKgPerAcre: number;
+  costPerAcre: number; // ₹ inputs: seed, fertiliser, labour, irrigation
+  daysToHarvest: number;
+  sowingWindow: string;
+  waterNeed: string;
+};
+
+const AGRO: Record<string, AgroSpec> = {
+  wheat: { yieldPerAcre: 18, seedKgPerAcre: 40, costPerAcre: 16000, daysToHarvest: 130, sowingWindow: "Nov – mid Dec (Rabi)", waterNeed: "4–5 irrigations" },
+  paddy: { yieldPerAcre: 22, seedKgPerAcre: 25, costPerAcre: 22000, daysToHarvest: 135, sowingWindow: "Jun – Jul (Kharif)", waterNeed: "High — standing water" },
+  maize: { yieldPerAcre: 20, seedKgPerAcre: 8, costPerAcre: 15000, daysToHarvest: 100, sowingWindow: "Jun – Jul / Oct – Nov", waterNeed: "3–4 irrigations" },
+  bajra: { yieldPerAcre: 9, seedKgPerAcre: 2, costPerAcre: 8000, daysToHarvest: 85, sowingWindow: "Jun – Jul (Kharif)", waterNeed: "Low — rainfed" },
+  jowar: { yieldPerAcre: 10, seedKgPerAcre: 4, costPerAcre: 9000, daysToHarvest: 110, sowingWindow: "Jun – Jul / Sep – Oct", waterNeed: "Low — rainfed" },
+  ragi: { yieldPerAcre: 8, seedKgPerAcre: 4, costPerAcre: 9500, daysToHarvest: 105, sowingWindow: "Jun – Jul (Kharif)", waterNeed: "Low — rainfed" },
+  barley: { yieldPerAcre: 14, seedKgPerAcre: 36, costPerAcre: 12000, daysToHarvest: 120, sowingWindow: "Nov – Dec (Rabi)", waterNeed: "2–3 irrigations" },
+  chana: { yieldPerAcre: 7, seedKgPerAcre: 30, costPerAcre: 12500, daysToHarvest: 110, sowingWindow: "Oct – Nov (Rabi)", waterNeed: "1–2 irrigations" },
+  tur: { yieldPerAcre: 6, seedKgPerAcre: 6, costPerAcre: 13500, daysToHarvest: 165, sowingWindow: "Jun – Jul (Kharif)", waterNeed: "Low — 1 protective irrigation" },
+  moong: { yieldPerAcre: 4.5, seedKgPerAcre: 8, costPerAcre: 9000, daysToHarvest: 70, sowingWindow: "Mar – Apr / Jul", waterNeed: "2 irrigations" },
+  soybean: { yieldPerAcre: 10, seedKgPerAcre: 28, costPerAcre: 14500, daysToHarvest: 100, sowingWindow: "Jun – early Jul (Kharif)", waterNeed: "Rainfed + 1 top-up" },
+  mustard: { yieldPerAcre: 7, seedKgPerAcre: 2, costPerAcre: 11000, daysToHarvest: 115, sowingWindow: "Oct – Nov (Rabi)", waterNeed: "2 irrigations" },
+};
+
+const CATEGORY_AGRO: Record<string, AgroSpec> = {
+  Cereal: AGRO["wheat"]!,
+  Millet: AGRO["bajra"]!,
+  Pulse: AGRO["chana"]!,
+  Oilseed: AGRO["mustard"]!,
+};
+
+export type LandPlan = {
+  acres: number;
+  spec: AgroSpec;
+  seedKg: number;
+  expectedYield: number; // quintals
+  lowYield: number;
+  highYield: number;
+  inputCost: number;
+  grossRevenue: number;
+  netProfit: number;
+  profitPerAcre: number;
+  breakEvenPrice: number;
+  demandCoveragePct: number; // % of 6-week forecast demand this land covers
+  suggestedAcres: number; // acres needed to exactly meet forecast demand
+  harvestDate: string;
+  steps: string[];
+};
+
+export function computeLandPlan(forecast: GrainForecast, acres: number): LandPlan {
+  const g = forecast.grain;
+  const spec = AGRO[g.slug] ?? CATEGORY_AGRO[g.category] ?? AGRO["wheat"]!;
+  const yieldFactor = forecast.confidencePct / 100;
+
+  const expectedYield = acres * spec.yieldPerAcre;
+  const lowYield = expectedYield * (0.78 + yieldFactor * 0.08);
+  const highYield = expectedYield * 1.18;
+
+  const inputCost = acres * spec.costPerAcre;
+  const grossRevenue = expectedYield * Number(g.price_per_unit);
+  const netProfit = grossRevenue - inputCost;
+  const breakEvenPrice = expectedYield === 0 ? 0 : inputCost / expectedYield;
+
+  const demandCoveragePct =
+    forecast.horizonTotal === 0 ? 0 : (expectedYield / forecast.horizonTotal) * 100;
+  const suggestedAcres = forecast.horizonTotal / spec.yieldPerAcre;
+
+  const harvest = new Date();
+  harvest.setDate(harvest.getDate() + spec.daysToHarvest);
+  const harvestDate = `${MONTHS[harvest.getMonth()]} ${harvest.getFullYear()}`;
+
+  const steps: string[] = [
+    `Sow ${acres.toFixed(2)} acres in the ${spec.sowingWindow} window using about ${Math.round(acres * spec.seedKgPerAcre)} kg of certified seed.`,
+    `Budget ${formatINR(inputCost)} for seed, fertiliser, labour and irrigation (${spec.waterNeed}).`,
+    `Expect ${expectedYield.toFixed(1)} ${g.unit} at harvest around ${harvestDate} (range ${lowYield.toFixed(1)}–${highYield.toFixed(1)}).`,
+  ];
+
+  if (demandCoveragePct > 130) {
+    steps.push(
+      `This land produces ${Math.round(demandCoveragePct)}% of forecast 6-week demand — book extra buyers or storage, or keep about ${suggestedAcres.toFixed(2)} acres under ${g.name} and rotate the rest.`,
+    );
+  } else if (demandCoveragePct < 70) {
+    steps.push(
+      `This covers only ${Math.round(demandCoveragePct)}% of forecast demand — ${suggestedAcres.toFixed(2)} acres would meet it fully; add area or buy from nearby farmers.`,
+    );
+  } else {
+    steps.push(
+      `Area is well matched — ${Math.round(demandCoveragePct)}% of forecast demand comes from your own field.`,
+    );
+  }
+
+  steps.push(
+    netProfit > 0
+      ? `At the current mandi rate ₹${g.price_per_unit}/${g.unit} you clear about ${formatINR(netProfit)} (${formatINR(netProfit / Math.max(acres, 0.01))} per acre). Break-even price is ₹${Math.round(breakEvenPrice)}.`
+      : `At ₹${g.price_per_unit}/${g.unit} this land runs a loss — you need at least ₹${Math.round(breakEvenPrice)}/${g.unit}. Cut input cost or switch part of the land to another crop.`,
+  );
+
+  if (g.msp && g.price_per_unit < g.msp) {
+    steps.push(`Register at the procurement centre — MSP ₹${g.msp} is above the mandi rate of ₹${g.price_per_unit}.`);
+  }
+
+  return {
+    acres,
+    spec,
+    seedKg: acres * spec.seedKgPerAcre,
+    expectedYield,
+    lowYield,
+    highYield,
+    inputCost,
+    grossRevenue,
+    netProfit,
+    profitPerAcre: netProfit / Math.max(acres, 0.01),
+    breakEvenPrice,
+    demandCoveragePct,
+    suggestedAcres,
+    harvestDate,
+    steps,
+  };
+}
+

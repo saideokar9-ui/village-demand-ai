@@ -18,11 +18,18 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { ForecastChart } from "@/components/dashboard/ForecastChart";
-import { AiAdvisor } from "@/components/dashboard/AiAdvisor";
+import { FloatingAdvisor } from "@/components/dashboard/FloatingAdvisor";
+import { LandPlanner } from "@/components/dashboard/LandPlanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listGrains, predictGrain } from "@/lib/grains.functions";
-import { CATEGORY_TRENDS, COMMON_TRENDS, formatINR, type GrainForecast } from "@/lib/forecast";
+import {
+  CATEGORY_TRENDS,
+  COMMON_TRENDS,
+  formatINR,
+  type GrainForecast,
+  type LandPlan,
+} from "@/lib/forecast";
 import logoAsset from "@/assets/aplus-tech-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -75,6 +82,16 @@ function Home() {
   };
 
   const result = prediction.data?.match ?? null;
+  const [landPlan, setLandPlan] = useState<LandPlan | null>(null);
+
+  const advisorSummary = result
+    ? buildSummary(result) +
+      (landPlan
+        ? ` Farmer's land: ${landPlan.acres.toFixed(2)} acres, expected harvest ${landPlan.expectedYield.toFixed(1)} ${result.grain.unit}, ` +
+          `input cost ₹${Math.round(landPlan.inputCost)}, net profit ₹${Math.round(landPlan.netProfit)}, ` +
+          `covers ${Math.round(landPlan.demandCoveragePct)}% of forecast demand, harvest around ${landPlan.harvestDate}.`
+        : "")
+    : null;
 
   return (
     <main className="pb-0">
@@ -179,13 +196,17 @@ function Home() {
 
         {!prediction.isPending && !prediction.data ? <EmptyState /> : null}
 
-        {result && !prediction.isPending ? <Result forecast={result} /> : null}
+        {result && !prediction.isPending ? (
+          <Result forecast={result} onPlanChange={setLandPlan} />
+        ) : null}
       </div>
 
       <SiteFooter />
+      <FloatingAdvisor summary={advisorSummary} />
     </main>
   );
 }
+
 
 function SiteFooter() {
   return (
@@ -251,16 +272,27 @@ function EmptyState() {
   );
 }
 
-function Result({ forecast }: { forecast: GrainForecast }) {
+export function buildSummary(forecast: GrainForecast) {
+  const g = forecast.grain;
+  return (
+    `${g.name} (${g.local_name}, ${g.category}): next-week demand ${forecast.nextWeek} ${g.unit}, ` +
+    `6-week demand ${forecast.horizonTotal}, current stock ${g.stock}, weekly capacity ${g.capacity_per_week}, ` +
+    `trend ${forecast.growthPct.toFixed(1)}%, confidence ${forecast.confidencePct}%, status ${forecast.risk}, ` +
+    `mandi price ₹${g.price_per_unit}/quintal, MSP ₹${g.msp ?? "n/a"}, peak month ${forecast.peakMonth}, region ${g.region}.`
+  );
+}
+
+function Result({
+  forecast,
+  onPlanChange,
+}: {
+  forecast: GrainForecast;
+  onPlanChange: (plan: LandPlan | null) => void;
+}) {
   const g = forecast.grain;
   const risk = RISK_STYLES[forecast.risk];
   const trends = [...(CATEGORY_TRENDS[g.category] ?? []), ...COMMON_TRENDS];
 
-  const summary =
-    `${g.name} (${g.local_name}, ${g.category}): next-week demand ${forecast.nextWeek} ${g.unit}, ` +
-    `6-week demand ${forecast.horizonTotal}, current stock ${g.stock}, weekly capacity ${g.capacity_per_week}, ` +
-    `trend ${forecast.growthPct.toFixed(1)}%, confidence ${forecast.confidencePct}%, status ${forecast.risk}, ` +
-    `mandi price ₹${g.price_per_unit}/quintal, MSP ₹${g.msp ?? "n/a"}, peak month ${forecast.peakMonth}, region ${g.region}.`;
 
   const downloadReport = () => {
     const rows = [
@@ -365,36 +397,35 @@ function Result({ forecast }: { forecast: GrainForecast }) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-        <div className="surface-card p-5">
-          <h3 className="text-lg font-semibold">Market trends for {g.category}s</h3>
-          <div className="mt-3 space-y-3">
-            {trends.map((t) => {
-              const up = t.impact.startsWith("+");
-              return (
-                <div
-                  key={t.signal}
-                  className="lift-card flex items-start gap-3 rounded-xl border border-border p-3"
-                >
-                  <span
-                    className={`rounded-lg px-2 py-1 text-xs font-semibold ${
-                      up ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive"
-                    }`}
-                  >
-                    {t.impact}
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">{t.signal}</p>
-                    <p className="text-sm text-muted-foreground">{t.detail}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <LandPlanner forecast={forecast} onPlanChange={onPlanChange} />
 
-        <AiAdvisor summary={summary} />
+      <div className="surface-card p-5">
+        <h3 className="text-lg font-semibold">Market trends for {g.category}s</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {trends.map((t) => {
+            const up = t.impact.startsWith("+");
+            return (
+              <div
+                key={t.signal}
+                className="lift-card flex items-start gap-3 rounded-xl border border-border p-3"
+              >
+                <span
+                  className={`rounded-lg px-2 py-1 text-xs font-semibold ${
+                    up ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive"
+                  }`}
+                >
+                  {t.impact}
+                </span>
+                <div>
+                  <p className="text-sm font-medium">{t.signal}</p>
+                  <p className="text-sm text-muted-foreground">{t.detail}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
+
     </div>
   );
 }
