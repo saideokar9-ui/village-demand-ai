@@ -258,16 +258,27 @@ function EmptyState() {
   );
 }
 
-function Result({ forecast }: { forecast: GrainForecast }) {
+export function buildSummary(forecast: GrainForecast) {
+  const g = forecast.grain;
+  return (
+    `${g.name} (${g.local_name}, ${g.category}): next-week demand ${forecast.nextWeek} ${g.unit}, ` +
+    `6-week demand ${forecast.horizonTotal}, current stock ${g.stock}, weekly capacity ${g.capacity_per_week}, ` +
+    `trend ${forecast.growthPct.toFixed(1)}%, confidence ${forecast.confidencePct}%, status ${forecast.risk}, ` +
+    `mandi price ₹${g.price_per_unit}/quintal, MSP ₹${g.msp ?? "n/a"}, peak month ${forecast.peakMonth}, region ${g.region}.`
+  );
+}
+
+function Result({
+  forecast,
+  onPlanChange,
+}: {
+  forecast: GrainForecast;
+  onPlanChange: (plan: LandPlan | null) => void;
+}) {
   const g = forecast.grain;
   const risk = RISK_STYLES[forecast.risk];
   const trends = [...(CATEGORY_TRENDS[g.category] ?? []), ...COMMON_TRENDS];
 
-  const summary =
-    `${g.name} (${g.local_name}, ${g.category}): next-week demand ${forecast.nextWeek} ${g.unit}, ` +
-    `6-week demand ${forecast.horizonTotal}, current stock ${g.stock}, weekly capacity ${g.capacity_per_week}, ` +
-    `trend ${forecast.growthPct.toFixed(1)}%, confidence ${forecast.confidencePct}%, status ${forecast.risk}, ` +
-    `mandi price ₹${g.price_per_unit}/quintal, MSP ₹${g.msp ?? "n/a"}, peak month ${forecast.peakMonth}, region ${g.region}.`;
 
   const downloadReport = () => {
     const rows = [
