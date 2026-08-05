@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Sprout, Coins, Scale, Wallet, CalendarClock, Droplets } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,12 +27,14 @@ export function LandPlanner({
     return Math.min(n * factor, 5000);
   }, [size, unit]);
 
-  const plan = useMemo(() => {
-    const p = acres > 0 ? computeLandPlan(forecast, acres) : null;
-    onPlanChange?.(p);
-    return p;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [acres, forecast]);
+  const plan = useMemo(
+    () => (acres > 0 ? computeLandPlan(forecast, acres) : null),
+    [acres, forecast],
+  );
+
+  useEffect(() => {
+    onPlanChange?.(plan);
+  }, [plan, onPlanChange]);
 
   const g = forecast.grain;
 
