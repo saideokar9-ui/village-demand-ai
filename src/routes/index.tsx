@@ -82,6 +82,16 @@ function Home() {
   };
 
   const result = prediction.data?.match ?? null;
+  const [landPlan, setLandPlan] = useState<LandPlan | null>(null);
+
+  const advisorSummary = result
+    ? buildSummary(result) +
+      (landPlan
+        ? ` Farmer's land: ${landPlan.acres.toFixed(2)} acres, expected harvest ${landPlan.expectedYield.toFixed(1)} ${result.grain.unit}, ` +
+          `input cost ₹${Math.round(landPlan.inputCost)}, net profit ₹${Math.round(landPlan.netProfit)}, ` +
+          `covers ${Math.round(landPlan.demandCoveragePct)}% of forecast demand, harvest around ${landPlan.harvestDate}.`
+        : "")
+    : null;
 
   return (
     <main className="pb-0">
