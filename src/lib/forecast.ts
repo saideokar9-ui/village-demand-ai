@@ -10,6 +10,7 @@ export type Grain = {
   stock: number;
   capacity_per_week: number;
   region: string;
+  sector: string;
   history: number[];
   seasonality: number[];
 };
@@ -34,7 +35,9 @@ export type GrainForecast = {
   risk: "shortage" | "overstock" | "balanced";
   revenueForecast: number;
   peakMonth: string;
+  peakMonthIndex: number;
   priceSignal: string;
+  priceSignalKey: "peak" | "off" | "stable";
   actions: string[];
 };
 
@@ -120,6 +123,8 @@ export function forecastGrain(grain: Grain, horizon = 6, monthIndex = new Date()
 
   const peakIdx = seasonality.reduce((best, v, i) => (v > (seasonality[best] ?? 0) ? i : best), 0);
   const seasonNow = seasonality[monthIndex] ?? 1;
+  const priceSignalKey: GrainForecast["priceSignalKey"] =
+    seasonNow >= 1.15 ? "peak" : seasonNow <= 0.92 ? "off" : "stable";
   const priceSignal =
     seasonNow >= 1.15
       ? "Peak season — hold stock, prices firm"
@@ -161,7 +166,9 @@ export function forecastGrain(grain: Grain, horizon = 6, monthIndex = new Date()
     risk,
     revenueForecast: horizonTotal * Number(grain.price_per_unit),
     peakMonth: MONTHS[peakIdx] ?? "September",
+    peakMonthIndex: peakIdx,
     priceSignal,
+    priceSignalKey,
     actions,
   };
 }
@@ -294,6 +301,8 @@ export type LandPlan = {
   demandCoveragePct: number; // % of 6-week forecast demand this land covers
   suggestedAcres: number; // acres needed to exactly meet forecast demand
   harvestDate: string;
+  harvestMonthIndex: number;
+  harvestYear: number;
   steps: string[];
 };
 
@@ -364,6 +373,8 @@ export function computeLandPlan(forecast: GrainForecast, acres: number): LandPla
     demandCoveragePct,
     suggestedAcres,
     harvestDate,
+    harvestMonthIndex: harvest.getMonth(),
+    harvestYear: harvest.getFullYear(),
     steps,
   };
 }

@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DairyRouteImport } from './routes/dairy'
+import { Route as EnterpriseRouteImport } from './routes/enterprise'
+import { Route as FarmingRouteImport } from './routes/farming'
+import { Route as FisheryRouteImport } from './routes/fishery'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DairyRoute = DairyRouteImport.update({
+  id: '/dairy',
+  path: '/dairy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnterpriseRoute = EnterpriseRouteImport.update({
+  id: '/enterprise',
+  path: '/enterprise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FarmingRoute = FarmingRouteImport.update({
+  id: '/farming',
+  path: '/farming',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FisheryRoute = FisheryRouteImport.update({
+  id: '/fishery',
+  path: '/fishery',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dairy': typeof DairyRoute
+  '/enterprise': typeof EnterpriseRoute
+  '/farming': typeof FarmingRoute
+  '/fishery': typeof FisheryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dairy': typeof DairyRoute
+  '/enterprise': typeof EnterpriseRoute
+  '/farming': typeof FarmingRoute
+  '/fishery': typeof FisheryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dairy': typeof DairyRoute
+  '/enterprise': typeof EnterpriseRoute
+  '/farming': typeof FarmingRoute
+  '/fishery': typeof FisheryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
+  id: '__root__' | '/' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DairyRoute: typeof DairyRoute
+  EnterpriseRoute: typeof EnterpriseRoute
+  FarmingRoute: typeof FarmingRoute
+  FisheryRoute: typeof FisheryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dairy': {
+      id: '/dairy'
+      path: '/dairy'
+      fullPath: '/dairy'
+      preLoaderRoute: typeof DairyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enterprise': {
+      id: '/enterprise'
+      path: '/enterprise'
+      fullPath: '/enterprise'
+      preLoaderRoute: typeof EnterpriseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/farming': {
+      id: '/farming'
+      path: '/farming'
+      fullPath: '/farming'
+      preLoaderRoute: typeof FarmingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fishery': {
+      id: '/fishery'
+      path: '/fishery'
+      fullPath: '/fishery'
+      preLoaderRoute: typeof FisheryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DairyRoute: DairyRoute,
+  EnterpriseRoute: EnterpriseRoute,
+  FarmingRoute: FarmingRoute,
+  FisheryRoute: FisheryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -22,7 +22,7 @@ function publicClient() {
 }
 
 const COLUMNS =
-  "id, slug, name, local_name, category, unit, price_per_unit, msp, stock, capacity_per_week, region, history, seasonality";
+  "id, slug, name, local_name, category, unit, price_per_unit, msp, stock, capacity_per_week, region, sector, history, seasonality";
 
 function normalise(row: Record<string, unknown>): Grain {
   return {
@@ -36,13 +36,19 @@ function normalise(row: Record<string, unknown>): Grain {
   };
 }
 
-export const listGrains = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient().from("grains").select(COLUMNS).order("name");
+const ListInput = z.object({ sector: z.string().max(24).optional() });
+
+export const listGrains = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => ListInput.parse(input ?? {}))
+  .handler(async ({ data: input }) => {
+  let q = publicClient().from("grains").select(COLUMNS);
+  if (input.sector) q = q.eq("sector", input.sector);
+  const { data, error } = await q.order("name");
   if (error) throw new Error("Could not load the grain catalogue.");
   return (data ?? []).map((row) => normalise(row as Record<string, unknown>));
 });
 
-const PredictInput = z.object({ query: z.string().min(1).max(80) });
+const PredictInput = z.object({ query: z.string().min(1).max(80), sector: z.string().max(24).optional() });
 
 export type PredictResult = {
   match: GrainForecast | null;
@@ -55,16 +61,19 @@ export const predictGrain = createServerFn({ method: "POST" })
     const supabase = publicClient();
     const q = data.query.trim();
 
-    const { data: rows, error } = await supabase
+    let search = supabase
       .from("grains")
       .select(COLUMNS)
-      .or(`name.ilike.%${q}%,local_name.ilike.%${q}%,slug.ilike.%${q}%,category.ilike.%${q}%`)
-      .limit(5);
+      .or(`name.ilike.%${q}%,local_name.ilike.%${q}%,slug.ilike.%${q}%,category.ilike.%${q}%`);
+    if (data.sector) search = search.eq("sector", data.sector);
+    const { data: rows, error } = await search.limit(5);
 
     if (error) throw new Error("Could not reach the grain database.");
 
     if (!rows || rows.length === 0) {
-      const { data: all } = await supabase.from("grains").select("slug, name, local_name").order("name");
+      let fallback = supabase.from("grains").select("slug, name, local_name");
+      if (data.sector) fallback = fallback.eq("sector", data.sector);
+      const { data: all } = await fallback.order("name").limit(8);
       return { match: null, suggestions: (all ?? []) as PredictResult["suggestions"] };
     }
 

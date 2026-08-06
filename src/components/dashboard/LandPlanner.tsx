@@ -9,6 +9,8 @@ import {
   type LandPlan,
   type LandUnit,
 } from "@/lib/forecast";
+import { useI18n, type Translate } from "@/lib/i18n";
+import { harvestLabel, planSteps } from "@/lib/narrative";
 
 export function LandPlanner({
   forecast,
@@ -17,6 +19,7 @@ export function LandPlanner({
   forecast: GrainForecast;
   onPlanChange?: (plan: LandPlan | null) => void;
 }) {
+  const { t } = useI18n();
   const [size, setSize] = useState("2");
   const [unit, setUnit] = useState<LandUnit>("acre");
 
@@ -44,11 +47,10 @@ export function LandPlanner({
         <div>
           <div className="flex items-center gap-2 text-primary-foreground">
             <Sprout className="size-4" />
-            <h3 className="text-lg font-semibold text-primary-foreground">Your farm land plan</h3>
+            <h3 className="text-lg font-semibold text-primary-foreground">{t("land.title")}</h3>
           </div>
           <p className="mt-1 text-sm text-primary-foreground/80">
-            Enter how much land you will sow with {g.name} — we build the full sowing, cost and
-            profit plan.
+            {t("land.sub", { name: g.name })}
           </p>
         </div>
       </div>
@@ -59,7 +61,7 @@ export function LandPlanner({
             value={size}
             onChange={(e) => setSize(e.target.value)}
             inputMode="decimal"
-            aria-label="Land size"
+            aria-label={t("land.size")}
             placeholder="e.g. 2.5"
             className="w-32"
           />
@@ -74,7 +76,7 @@ export function LandPlanner({
                     : "border-border bg-secondary hover:bg-accent/10"
                 }`}
               >
-                {u.label}
+                {t(`land.unit.${u.value}`)}
               </button>
             ))}
           </div>
@@ -85,41 +87,41 @@ export function LandPlanner({
 
         {!plan ? (
           <p className="rounded-lg bg-secondary/50 px-3 py-2 text-sm text-muted-foreground">
-            Enter a land size above to generate your production plan.
+            {t("land.enter")}
           </p>
         ) : (
           <>
             <div className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2 lg:grid-cols-4">
               <Cell
                 icon={<Scale className="size-4" />}
-                label="Expected harvest"
+                label={t("land.harvest")}
                 value={`${plan.expectedYield.toFixed(1)} ${g.unit}`}
                 sub={`${plan.lowYield.toFixed(1)}–${plan.highYield.toFixed(1)} range`}
               />
               <Cell
                 icon={<Wallet className="size-4" />}
-                label="Input cost"
+                label={t("land.cost")}
                 value={formatINR(plan.inputCost)}
-                sub={`${Math.round(plan.seedKg)} kg seed needed`}
+                sub={`${t("land.seed")}: ${Math.round(plan.seedKg)} kg`}
               />
               <Cell
                 icon={<Coins className="size-4" />}
-                label="Net profit"
+                label={t("land.profit")}
                 value={formatINR(plan.netProfit)}
-                sub={`${formatINR(plan.profitPerAcre)}/acre`}
+                sub={t("land.perAcre", { v: formatINR(plan.profitPerAcre) })}
                 positive={plan.netProfit >= 0}
               />
               <Cell
                 icon={<CalendarClock className="size-4" />}
-                label="Harvest around"
-                value={plan.harvestDate}
+                label={t("land.harvestBy", { m: "" })}
+                value={harvestLabel(plan, t as Translate)}
                 sub={`${plan.spec.daysToHarvest} days crop`}
               />
             </div>
 
             <div className="rounded-xl bg-secondary/50 px-4 py-3 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-medium">Covers of forecast demand</span>
+                <span className="font-medium">{t("land.coverage", { n: Math.round(plan.demandCoveragePct) })}</span>
                 <span className="font-semibold">{Math.round(plan.demandCoveragePct)}%</span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
@@ -135,7 +137,7 @@ export function LandPlanner({
             </div>
 
             <ul className="space-y-2.5">
-              {plan.steps.map((s, i) => (
+              {planSteps(plan, forecast, t as Translate).map((s, i) => (
                 <li key={i} className="flex gap-2.5 rounded-xl bg-secondary/40 px-3 py-2.5 text-sm">
                   <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full gradient-harvest text-[11px] font-semibold text-accent-foreground">
                     {i + 1}
