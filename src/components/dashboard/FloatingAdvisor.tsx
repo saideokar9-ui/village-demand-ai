@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { MessageCircle, X, Sparkles } from "lucide-react";
 import { AiAdvisor } from "./AiAdvisor";
+import { useI18n } from "@/lib/i18n";
 
 export function FloatingAdvisor({ summary }: { summary: string | null }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   return (
@@ -17,10 +19,9 @@ export function FloatingAdvisor({ summary }: { summary: string | null }) {
                 <span className="mx-auto inline-flex size-11 items-center justify-center rounded-full gradient-harvest text-accent-foreground">
                   <Sparkles className="size-5" />
                 </span>
-                <h2 className="mt-3 text-base font-semibold">AI planning advisor</h2>
+                <h2 className="mt-3 text-base font-semibold">{t("ai.title")}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Search a grain and enter your land size first — then I can advise on sowing,
-                  stock and selling.
+                  {t("ai.empty")}
                 </p>
               </div>
             )}
@@ -30,7 +31,7 @@ export function FloatingAdvisor({ summary }: { summary: string | null }) {
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close AI advisor" : "Open AI advisor"}
+        aria-label={open ? t("ai.close") : t("ai.open")}
         className="inline-flex size-14 items-center justify-center rounded-full gradient-harvest text-accent-foreground shadow-xl ring-4 ring-background transition-transform hover:scale-105 active:scale-95"
       >
         {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
