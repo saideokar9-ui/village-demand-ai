@@ -27,6 +27,7 @@ export type Database = {
           price_per_unit: number
           region: string
           seasonality: number[]
+          sector: string
           slug: string
           stock: number
           unit: string
@@ -43,6 +44,7 @@ export type Database = {
           price_per_unit: number
           region?: string
           seasonality: number[]
+          sector?: string
           slug: string
           stock?: number
           unit?: string
@@ -59,6 +61,7 @@ export type Database = {
           price_per_unit?: number
           region?: string
           seasonality?: number[]
+          sector?: string
           slug?: string
           stock?: number
           unit?: string
