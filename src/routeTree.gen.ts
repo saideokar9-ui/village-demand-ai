@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DairyRouteImport } from './routes/dairy'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
 import { Route as FarmingRouteImport } from './routes/farming'
@@ -18,6 +19,11 @@ import { Route as FisheryRouteImport } from './routes/fishery'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DairyRoute = DairyRouteImport.update({
@@ -43,6 +49,7 @@ const FisheryRoute = FisheryRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/dairy': typeof DairyRoute
   '/enterprise': typeof EnterpriseRoute
   '/farming': typeof FarmingRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/dairy': typeof DairyRoute
   '/enterprise': typeof EnterpriseRoute
   '/farming': typeof FarmingRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/dairy': typeof DairyRoute
   '/enterprise': typeof EnterpriseRoute
   '/farming': typeof FarmingRoute
@@ -65,14 +74,22 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
+  fullPaths: '/' | '/auth' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
-  id: '__root__' | '/' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
+  to: '/' | '/auth' | '/dairy' | '/enterprise' | '/farming' | '/fishery'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/dairy'
+    | '/enterprise'
+    | '/farming'
+    | '/fishery'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   DairyRoute: typeof DairyRoute
   EnterpriseRoute: typeof EnterpriseRoute
   FarmingRoute: typeof FarmingRoute
@@ -86,6 +103,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dairy': {
@@ -121,6 +145,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   DairyRoute: DairyRoute,
   EnterpriseRoute: EnterpriseRoute,
   FarmingRoute: FarmingRoute,
@@ -129,13 +154,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

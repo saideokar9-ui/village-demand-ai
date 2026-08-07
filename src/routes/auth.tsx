@@ -83,7 +83,7 @@ function Field({
   children,
 }: {
   icon: React.ElementType;
-  error?: string;
+  error?: string | undefined;
   children: React.ReactNode;
 }) {
   return (
