@@ -14,6 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_profiles: {
+        Row: {
+          annual_revenue_range: string | null
+          assets: Json
+          business_name: string
+          business_size: string | null
+          business_type: string | null
+          created_at: string
+          goals: string[]
+          id: string
+          monthly_income_range: string | null
+          notifications: Json
+          occupations: string[]
+          permissions: Json
+          primary_income_source: string | null
+          products: string[]
+          secondary_income_source: string | null
+          updated_at: string
+          user_id: string
+          worker_count: number | null
+          years_in_business: number | null
+        }
+        Insert: {
+          annual_revenue_range?: string | null
+          assets?: Json
+          business_name?: string
+          business_size?: string | null
+          business_type?: string | null
+          created_at?: string
+          goals?: string[]
+          id?: string
+          monthly_income_range?: string | null
+          notifications?: Json
+          occupations?: string[]
+          permissions?: Json
+          primary_income_source?: string | null
+          products?: string[]
+          secondary_income_source?: string | null
+          updated_at?: string
+          user_id: string
+          worker_count?: number | null
+          years_in_business?: number | null
+        }
+        Update: {
+          annual_revenue_range?: string | null
+          assets?: Json
+          business_name?: string
+          business_size?: string | null
+          business_type?: string | null
+          created_at?: string
+          goals?: string[]
+          id?: string
+          monthly_income_range?: string | null
+          notifications?: Json
+          occupations?: string[]
+          permissions?: Json
+          primary_income_source?: string | null
+          products?: string[]
+          secondary_income_source?: string | null
+          updated_at?: string
+          user_id?: string
+          worker_count?: number | null
+          years_in_business?: number | null
+        }
+        Relationships: []
+      }
       grains: {
         Row: {
           capacity_per_week: number
@@ -68,15 +134,105 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          age: number | null
+          avatar_url: string | null
+          country: string
+          created_at: string
+          district: string
+          education: string | null
+          email: string
+          experience_years: number | null
+          full_name: string
+          gender: string | null
+          id: string
+          onboarding_completed: boolean
+          onboarding_step: number
+          phone: string
+          preferred_language: string
+          state: string
+          updated_at: string
+          village: string
+        }
+        Insert: {
+          age?: number | null
+          avatar_url?: string | null
+          country?: string
+          created_at?: string
+          district?: string
+          education?: string | null
+          email?: string
+          experience_years?: number | null
+          full_name?: string
+          gender?: string | null
+          id: string
+          onboarding_completed?: boolean
+          onboarding_step?: number
+          phone?: string
+          preferred_language?: string
+          state?: string
+          updated_at?: string
+          village?: string
+        }
+        Update: {
+          age?: number | null
+          avatar_url?: string | null
+          country?: string
+          created_at?: string
+          district?: string
+          education?: string | null
+          email?: string
+          experience_years?: number | null
+          full_name?: string
+          gender?: string | null
+          id?: string
+          onboarding_completed?: boolean
+          onboarding_step?: number
+          phone?: string
+          preferred_language?: string
+          state?: string
+          updated_at?: string
+          village?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -203,6 +359,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
