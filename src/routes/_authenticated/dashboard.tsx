@@ -4,6 +4,7 @@ import { Loader2, Sparkles, ArrowRight, LogOut, Target, PackageSearch } from "lu
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { SECTORS } from "@/lib/sectors";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -25,6 +26,7 @@ type Biz = { business_name: string; occupations: string[]; products: string[]; g
 
 function DashboardPage() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [profile, setProfile] = useState<Row | null>(null);
   const [biz, setBiz] = useState<Biz | null>(null);
   const [loading, setLoading] = useState(true);
@@ -127,8 +129,8 @@ function DashboardPage() {
                   <s.icon className="size-6" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display text-lg font-semibold">{s.name}</span>
-                  <span className="block text-sm text-muted-foreground">{s.tagline}</span>
+                  <span className="block font-display text-lg font-semibold">{t(`sector.${s.slug}.name`)}</span>
+                  <span className="block text-sm text-muted-foreground">{t(`sector.${s.slug}.tagline`)}</span>
                 </span>
               </Link>
             ))}
