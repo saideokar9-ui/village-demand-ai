@@ -21,6 +21,7 @@ import { ForecastChart } from "@/components/dashboard/ForecastChart";
 import { FloatingAdvisor } from "@/components/dashboard/FloatingAdvisor";
 import { LandPlanner } from "@/components/dashboard/LandPlanner";
 import { listGrains, predictGrain } from "@/lib/grains.functions";
+import { downloadForecastReport } from "@/lib/report";
 import {
   CATEGORY_TRENDS,
   COMMON_TRENDS,
@@ -239,23 +240,14 @@ function Result({
   onPlanChange: (plan: LandPlan | null) => void;
   showLand: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [plan, setPlan] = useState<LandPlan | null>(null);
   const g = forecast.grain;
   const trends = [...(CATEGORY_TRENDS[g.category] ?? []), ...COMMON_TRENDS];
   const actions = actionList(forecast, t as Translate);
 
   const downloadReport = () => {
-    const rows = [
-      ["Week", "Actual demand", "Forecast", "Low", "High"],
-      ...forecast.points.map((p) => [p.label, p.actual ?? "", p.predicted, p.low, p.high]),
-    ];
-    const csv = rows.map((r) => r.join(",")).join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${g.slug}-demand-forecast.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadForecastReport({ forecast, actions, landPlan: plan, t: t as Translate, lang });
   };
 
   return (
@@ -349,7 +341,13 @@ function Result({
         </div>
       </div>
 
-      {showLand ? <LandPlanner forecast={forecast} onPlanChange={onPlanChange} /> : null}
+      {showLand ? <LandPlanner
+          forecast={forecast}
+          onPlanChange={(p) => {
+            setPlan(p);
+            onPlanChange(p);
+          }}
+        /> : null}
 
       <div className="surface-card p-5">
         <h3 className="text-lg font-semibold">{t("res.trends", { category: g.category })}</h3>

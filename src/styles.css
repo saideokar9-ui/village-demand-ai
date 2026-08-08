@@ -63,8 +63,12 @@
 
 :root {
   --radius: 0.75rem;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-display:
+    "Sora", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada",
+    "Noto Sans Malayalam", system-ui, sans-serif;
+  --font-body:
+    "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu",
+    "Noto Sans Kannada", "Noto Sans Malayalam", system-ui, sans-serif;
 
   --background: oklch(0.976 0.014 92);
   --foreground: oklch(0.26 0.03 62);
@@ -257,5 +261,27 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+
+/* Futuristic chart surface: soft neon grid behind the plotted lines. */
+@utility chart-futuristic {
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(120% 90% at 12% 0%, oklch(0.63 0.15 46 / 0.1), transparent 62%),
+    radial-gradient(110% 90% at 92% 8%, oklch(0.55 0.14 210 / 0.12), transparent 60%),
+    linear-gradient(180deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0));
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+      linear-gradient(oklch(0.42 0.09 148 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0.42 0.09 148 / 0.07) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(80% 80% at 50% 40%, oklch(0 0 0) 30%, transparent 100%);
+    pointer-events: none;
   }
 }

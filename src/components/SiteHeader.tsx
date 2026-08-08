@@ -4,17 +4,28 @@ import { Menu, X, LayoutDashboard } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { RuralAiLogo } from "@/components/RuralAiLogo";
 import { useAuth } from "@/lib/auth";
-
-const SECTIONS = [
-  { href: "/#features", label: "Features" },
-  { href: "/#solutions", label: "Solutions" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" },
-];
+import { useI18n } from "@/lib/i18n";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const { t } = useI18n();
+
+  const SECTIONS = [
+    { href: "/#solutions", label: t("nav.solutions") },
+    { href: "/#features", label: t("nav.features") },
+    { href: "/#pricing", label: t("nav.pricing") },
+    { href: "/#contact", label: t("nav.contact") },
+  ];
+
+  const rawName =
+    (user?.user_metadata?.["full_name"] as string | undefined) ??
+    user?.email?.split("@")[0] ??
+    "";
+  const firstName = rawName.trim().split(" ")[0] ?? "";
+  const greeting = firstName
+    ? firstName.charAt(0).toUpperCase() + firstName.slice(1)
+    : "";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onLanding = pathname === "/";
 
@@ -35,12 +46,6 @@ export function SiteHeader() {
               {s.label}
             </a>
           ))}
-          <span className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground/70">
-            Pricing
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary-foreground">
-              Soon
-            </span>
-          </span>
           {!onLanding ? (
             <Link
               to="/farming"
@@ -54,12 +59,22 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher />
           {user ? (
-            <Link
+            <>
+              {greeting ? (
+                <span className="hidden items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3 py-1.5 text-sm font-semibold text-foreground sm:inline-flex">
+                  <span className="grid size-6 place-items-center rounded-full gradient-harvest text-[11px] font-bold text-accent-foreground">
+                    {greeting.charAt(0)}
+                  </span>
+                  {t("greet.hi", { name: greeting })}
+                </span>
+              ) : null}
+              <Link
               to="/dashboard"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:scale-[1.02]"
             >
-              <LayoutDashboard className="size-4" /> Dashboard
+              <LayoutDashboard className="size-4" /> {t("nav.dashboard")}
             </Link>
+            </>
           ) : (
             <>
               <Link

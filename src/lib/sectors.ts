@@ -20,7 +20,7 @@ export const SECTORS: SectorMeta[] = [
     icon: Wheat,
     example: "Wheat",
     glow: "from-amber-400/90 to-orange-500/90",
-    seoTitle: "Farming demand forecast — crops, pulses & millets | GramForecast",
+    seoTitle: "Farming demand forecast — crops, pulses & millets | RuralAI",
     seoDescription:
       "Search any crop and get an AI demand forecast, mandi price vs MSP signal, sowing plan and land-wise cost and profit plan for your farm.",
   },
@@ -30,7 +30,7 @@ export const SECTORS: SectorMeta[] = [
     icon: Milk,
     example: "Milk",
     glow: "from-sky-300/90 to-cyan-500/90",
-    seoTitle: "Dairy demand forecast — milk, curd, paneer & ghee | GramForecast",
+    seoTitle: "Dairy demand forecast — milk, curd, paneer & ghee | RuralAI",
     seoDescription:
       "AI demand prediction for village dairies: forecast milk offtake, plan chilling and processing capacity and time paneer and ghee for peak demand.",
   },
@@ -40,7 +40,7 @@ export const SECTORS: SectorMeta[] = [
     icon: Fish,
     example: "Rohu",
     glow: "from-teal-300/90 to-blue-500/90",
-    seoTitle: "Fishery demand forecast — pond fish, prawn & dried fish | GramForecast",
+    seoTitle: "Fishery demand forecast — pond fish, prawn & dried fish | RuralAI",
     seoDescription:
       "AI demand prediction for fish farmers and pond cooperatives: plan stocking and harvest cycles, avoid price crashes and find the strongest buying months.",
   },
@@ -50,7 +50,7 @@ export const SECTORS: SectorMeta[] = [
     icon: Store,
     example: "Jaggery",
     glow: "from-fuchsia-400/90 to-rose-500/90",
-    seoTitle: "Rural enterprise demand forecast — craft, food units & SHGs | GramForecast",
+    seoTitle: "Rural enterprise demand forecast — craft, food units & SHGs | RuralAI",
     seoDescription:
       "AI demand prediction for rural micro enterprises and self-help groups: forecast orders for jaggery, papad, honey, handloom and craft products.",
   },

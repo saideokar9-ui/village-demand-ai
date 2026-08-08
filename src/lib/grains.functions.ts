@@ -59,16 +59,52 @@ export const predictGrain = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => PredictInput.parse(input))
   .handler(async ({ data }): Promise<PredictResult> => {
     const supabase = publicClient();
-    const q = data.query.trim();
 
-    let search = supabase
-      .from("grains")
-      .select(COLUMNS)
-      .or(`name.ilike.%${q}%,local_name.ilike.%${q}%,slug.ilike.%${q}%,category.ilike.%${q}%`);
-    if (data.sector) search = search.eq("sector", data.sector);
-    const { data: rows, error } = await search.limit(5);
+    /**
+     * PostgREST `or=(...)` uses commas and parentheses as syntax, so a raw
+     * query like "Bajra (Pearl Millet)" broke the filter and returned an error.
+     * Strip every reserved character and search the plain words instead.
+     */
+    const clean = (value: string) =>
+      value
+        .replace(/[(),.*"'\\%]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
+    const runSearch = async (term: string) => {
+      let search = supabase
+        .from("grains")
+        .select(COLUMNS)
+        .or(
+          `name.ilike.%${term}%,local_name.ilike.%${term}%,slug.ilike.%${term}%,category.ilike.%${term}%`,
+        );
+      if (data.sector) search = search.eq("sector", data.sector);
+      return search.limit(5);
+    };
+
+    const full = clean(data.query);
+    if (!full) {
+      let fallback = supabase.from("grains").select("slug, name, local_name");
+      if (data.sector) fallback = fallback.eq("sector", data.sector);
+      const { data: all } = await fallback.order("name").limit(8);
+      return { match: null, suggestions: (all ?? []) as PredictResult["suggestions"] };
+    }
+
+    let { data: rows, error } = await runSearch(full);
     if (error) throw new Error("Could not reach the grain database.");
+
+    // "Bajra Pearl Millet" as a whole matches nothing, so retry word by word.
+    if (!rows || rows.length === 0) {
+      const words = full.split(" ").filter((w) => w.length > 2);
+      for (const word of words) {
+        const attempt = await runSearch(word);
+        if (attempt.error) continue;
+        if (attempt.data && attempt.data.length > 0) {
+          rows = attempt.data;
+          break;
+        }
+      }
+    }
 
     if (!rows || rows.length === 0) {
       let fallback = supabase.from("grains").select("slug, name, local_name");
