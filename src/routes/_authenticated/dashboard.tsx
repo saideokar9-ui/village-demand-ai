@@ -66,7 +66,7 @@ function DashboardPage() {
               <Sparkles className="size-3.5" /> RuralAI
             </span>
             <h1 className="mt-3 truncate font-display text-3xl font-semibold sm:text-4xl">
-              Namaste, {name}
+              {t("greet.hi", { name })}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {biz?.business_name || "Your enterprise"}

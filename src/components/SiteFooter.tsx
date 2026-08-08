@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Phone, MessageCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import logoAsset from "@/assets/aplus-tech-logo.png.asset.json";
 
@@ -30,6 +30,23 @@ export function SiteFooter() {
             <Sparkles className="size-3.5" /> {t("foot.org")}
           </span>
         </div>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="tel:+919420818269"
+            className="glass-panel inline-flex min-h-10 items-center gap-2 px-5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
+          >
+            <Phone className="size-4" /> {t("contact.helpline")}: +91 94208 18269
+          </a>
+          <a
+            href="https://wa.me/919420818269"
+            target="_blank"
+            rel="noreferrer"
+            className="glass-panel inline-flex min-h-10 items-center gap-2 px-5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
+          >
+            <MessageCircle className="size-4" /> {t("contact.whatsapp")}
+          </a>
+        </div>
+
         <p className="mt-6 text-xs text-primary-foreground/60">
           {t("foot.rights", { y: new Date().getFullYear() })}
         </p>
