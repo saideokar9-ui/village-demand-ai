@@ -8,13 +8,17 @@ import {
   type ReactNode,
 } from "react";
 
-export type Lang = "en" | "mr" | "ta" | "te";
+export type Lang = "en" | "mr" | "ta" | "te" | "kn" | "ml" | "bho" | "hry";
 
 export const LANGUAGES: { code: Lang; label: string; native: string }[] = [
   { code: "en", label: "English", native: "English" },
   { code: "mr", label: "Marathi", native: "मराठी" },
   { code: "ta", label: "Tamil", native: "தமிழ்" },
   { code: "te", label: "Telugu", native: "తెలుగు" },
+  { code: "kn", label: "Kannada", native: "ಕನ್ನಡ" },
+  { code: "ml", label: "Malayalam", native: "മലയാളം" },
+  { code: "bho", label: "Bhojpuri", native: "भोजपुरी" },
+  { code: "hry", label: "Haryanvi", native: "हरियाणवी" },
 ];
 
 type Dict = Record<string, string>;
@@ -569,7 +573,7 @@ const te: Dict = {
   "month.11": "డిసెంబర్",
 };
 
-const DICTS: Record<Lang, Dict> = { en, mr, ta, te };
+const DICTS: Record<Lang, Dict> = { en, mr, ta, te, kn, ml, bho, hry };
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
