@@ -168,6 +168,8 @@ export const NEW_KEYS_EN: Dict = {
   "greet.hi": "Hi, {name}",
   "greet.welcome": "Welcome back",
   "nav.pricing": "Pricing",
+  "nav.solutions": "Solutions",
+  "nav.features": "Features",
   "nav.contact": "Contact",
   "nav.dashboard": "Dashboard",
 

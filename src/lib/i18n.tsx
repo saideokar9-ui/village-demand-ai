@@ -31,7 +31,7 @@ export const LANGUAGES: { code: Lang; label: string; native: string }[] = [
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  "app.name": "GramForecast",
+  "app.name": "RuralAI",
   "app.tagline": "AI demand intelligence for village enterprises",
 
   "nav.home": "Home",
@@ -153,7 +153,7 @@ const en: Dict = {
   "foot.createdBy": "Created by",
   "foot.org": "Kopargaon Enterprise Solutions",
   "foot.accel": "Rural Growth Accelerator",
-  "foot.rights": "© {y} GramForecast · AI demand intelligence for village enterprises",
+  "foot.rights": "© {y} RuralAI · AI demand intelligence for village enterprises",
 
   "month.0": "January",
   "month.1": "February",
@@ -290,7 +290,7 @@ const mr: Dict = {
 
   "foot.createdBy": "निर्मिती",
   "foot.accel": "ग्रामीण विकास केंद्र",
-  "foot.rights": "© {y} GramForecast · गाव उद्योगांसाठी एआय मागणी अंदाज",
+  "foot.rights": "© {y} RuralAI · गाव उद्योगांसाठी एआय मागणी अंदाज",
 
   "month.0": "जानेवारी",
   "month.1": "फेब्रुवारी",
@@ -427,7 +427,7 @@ const ta: Dict = {
 
   "foot.createdBy": "உருவாக்கியவர்",
   "foot.accel": "கிராம வளர்ச்சி மையம்",
-  "foot.rights": "© {y} GramForecast · கிராம நிறுவனங்களுக்கான AI தேவை முன்னறிவிப்பு",
+  "foot.rights": "© {y} RuralAI · கிராம நிறுவனங்களுக்கான AI தேவை முன்னறிவிப்பு",
 
   "month.0": "ஜனவரி",
   "month.1": "பிப்ரவரி",
@@ -564,7 +564,7 @@ const te: Dict = {
 
   "foot.createdBy": "రూపకర్త",
   "foot.accel": "గ్రామీణ వృద్ధి కేంద్రం",
-  "foot.rights": "© {y} GramForecast · గ్రామ సంస్థల కోసం AI డిమాండ్ అంచనా",
+  "foot.rights": "© {y} RuralAI · గ్రామ సంస్థల కోసం AI డిమాండ్ అంచనా",
 
   "month.0": "జనవరి",
   "month.1": "ఫిబ్రవరి",

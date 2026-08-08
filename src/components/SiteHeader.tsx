@@ -12,9 +12,9 @@ export function SiteHeader() {
   const { t } = useI18n();
 
   const SECTIONS = [
-    { href: "/#solutions", label: t("home.chooseWork") },
-    { href: "/#features", label: t("home.why") },
-    { href: "/#pricing", label: t("price.title") },
+    { href: "/#solutions", label: t("nav.solutions") },
+    { href: "/#features", label: t("nav.features") },
+    { href: "/#pricing", label: t("nav.pricing") },
     { href: "/#contact", label: t("nav.contact") },
   ];
 
