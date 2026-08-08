@@ -7,6 +7,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import {
+  kn as knExtra,
+  ml as mlExtra,
+  bho as bhoExtra,
+  hry as hryExtra,
+  NEW_KEYS_EN,
+} from "@/lib/i18n-langs";
 
 export type Lang = "en" | "mr" | "ta" | "te" | "kn" | "ml" | "bho" | "hry";
 
@@ -573,7 +580,18 @@ const te: Dict = {
   "month.11": "డిసెంబర్",
 };
 
-const DICTS: Record<Lang, Dict> = { en, mr, ta, te, kn, ml, bho, hry };
+const base: Dict = { ...en, ...NEW_KEYS_EN };
+
+const DICTS: Record<Lang, Dict> = {
+  en: base,
+  mr: { ...base, ...mr },
+  ta: { ...base, ...ta },
+  te: { ...base, ...te },
+  kn: { ...base, ...knExtra },
+  ml: { ...base, ...mlExtra },
+  bho: { ...base, ...bhoExtra },
+  hry: { ...base, ...hryExtra },
+};
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
