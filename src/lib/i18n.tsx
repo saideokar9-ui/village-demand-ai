@@ -601,7 +601,7 @@ const I18nContext = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: T
   t: (k) => en[k] ?? k,
 });
 
-const STORAGE_KEY = "gramforecast.lang";
+const STORAGE_KEY = "ruralai.lang";
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
