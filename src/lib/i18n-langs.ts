@@ -210,6 +210,8 @@ export const NEW_KEYS_EN: Dict = {
   "res.peakShort": "Peak month",
   "res.status": "Status",
   "chart.actual": "Actual",
+  "chart.forecast": "AI forecast",
+  "chart.range": "Confidence range",
   "land.acres": "Land (acres)",
   "land.expected": "Expected harvest (qtl)",
   "land.range": "Harvest range (qtl)",
