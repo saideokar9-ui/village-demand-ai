@@ -1,8 +1,12 @@
 import { formatINR, type GrainForecast, type LandPlan } from "./forecast";
 import type { Translate } from "./i18n";
 
-export function actionList(forecast: GrainForecast, t: Translate): string[] {
-  const g = forecast.grain;
+export function actionList(
+  forecast: GrainForecast,
+  t: Translate,
+  tc: (s: string) => string = (v) => v,
+): string[] {
+  const g = { ...forecast.grain, unit: tc(forecast.grain.unit) };
   const out: string[] = [];
 
   if (forecast.risk === "shortage") {
@@ -43,16 +47,21 @@ export function harvestLabel(plan: LandPlan, t: Translate) {
   return `${t(`month.${plan.harvestMonthIndex}`)} ${plan.harvestYear}`;
 }
 
-export function planSteps(plan: LandPlan, forecast: GrainForecast, t: Translate): string[] {
-  const g = forecast.grain;
+export function planSteps(
+  plan: LandPlan,
+  forecast: GrainForecast,
+  t: Translate,
+  tc: (s: string) => string = (v) => v,
+): string[] {
+  const g = { ...forecast.grain, unit: tc(forecast.grain.unit) };
   const month = harvestLabel(plan, t);
   const steps: string[] = [
     t("land.step.sow", {
       acres: plan.acres.toFixed(2),
-      window: plan.spec.sowingWindow,
+      window: tc(plan.spec.sowingWindow),
       seed: Math.round(plan.seedKg),
     }),
-    t("land.step.budget", { cost: formatINR(plan.inputCost), water: plan.spec.waterNeed }),
+    t("land.step.budget", { cost: formatINR(plan.inputCost), water: tc(plan.spec.waterNeed) }),
     t("land.step.expect", {
       y: plan.expectedYield.toFixed(1),
       unit: g.unit,

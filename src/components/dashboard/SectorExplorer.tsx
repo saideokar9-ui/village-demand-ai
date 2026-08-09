@@ -40,7 +40,7 @@ const RISK_STYLES: Record<GrainForecast["risk"], string> = {
 };
 
 export function SectorExplorer({ sector }: { sector: SectorSlug }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const meta = getSector(sector);
   const [query, setQuery] = useState("");
   const [landPlan, setLandPlan] = useState<LandPlan | null>(null);
@@ -132,7 +132,7 @@ export function SectorExplorer({ sector }: { sector: SectorSlug }) {
                 onClick={() => submit(g.name)}
                 className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-primary-foreground backdrop-blur transition-colors hover:bg-white/20 active:scale-95"
               >
-                {g.name}
+                {tc(g.name)}
                 <span className="ml-1.5 text-primary-foreground/60">{g.local_name}</span>
               </button>
             ))}
@@ -166,7 +166,7 @@ export function SectorExplorer({ sector }: { sector: SectorSlug }) {
                   onClick={() => submit(s.name)}
                   className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium hover:bg-accent/15"
                 >
-                  {s.name}
+                  {tc(s.name)}
                 </button>
               ))}
             </div>
@@ -188,7 +188,7 @@ export function SectorExplorer({ sector }: { sector: SectorSlug }) {
 }
 
 function SectorIntro({ sector, items }: { sector: SectorSlug; items: string[] }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const meta = getSector(sector);
 
   return (
@@ -213,7 +213,7 @@ function SectorIntro({ sector, items }: { sector: SectorSlug; items: string[] })
             key={name}
             className="rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xs font-medium"
           >
-            {name}
+            {tc(name)}
           </span>
         ))}
       </div>
@@ -240,11 +240,11 @@ function Result({
   onPlanChange: (plan: LandPlan | null) => void;
   showLand: boolean;
 }) {
-  const { t, lang } = useI18n();
+  const { t, tc, n, lang } = useI18n();
   const [plan, setPlan] = useState<LandPlan | null>(null);
   const g = forecast.grain;
   const trends = [...(CATEGORY_TRENDS[g.category] ?? []), ...COMMON_TRENDS];
-  const actions = actionList(forecast, t as Translate);
+  const actions = actionList(forecast, t as Translate, tc);
 
   const downloadReport = () => {
     downloadForecastReport({ forecast, actions, landPlan: plan, t: t as Translate, lang });
@@ -256,14 +256,14 @@ function Result({
         <div className="gradient-field flex flex-wrap items-start justify-between gap-4 p-6">
           <div>
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary-foreground/70">
-              <Sparkles className="size-3.5" /> {g.category}
+              <Sparkles className="size-3.5" /> {tc(g.category)}
             </div>
             <h2 className="mt-1 font-display text-3xl font-semibold text-primary-foreground">
-              {g.name} <span className="text-primary-foreground/60">· {g.local_name}</span>
+              {tc(g.name)} <span className="text-primary-foreground/60">· {g.local_name}</span>
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-primary-foreground/80">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="size-3.5" /> {g.region}
+                <MapPin className="size-3.5" /> {tc(g.region)}
               </span>
               <span className="inline-flex items-center gap-1">
                 <CalendarDays className="size-3.5" />{" "}
@@ -279,25 +279,25 @@ function Result({
         <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
           <Metric
             label={t("res.nextWeek")}
-            value={`${forecast.nextWeek} ${g.unit}`}
+            value={`${n(forecast.nextWeek)} ${tc(g.unit)}`}
             delta={forecast.growthPct}
             icon={<TrendingUp className="size-4" />}
           />
           <Metric
             label={t("res.revenue")}
-            value={formatINR(forecast.revenueForecast)}
-            sub={`₹${g.price_per_unit}/${g.unit}`}
+            value={n(formatINR(forecast.revenueForecast))}
+            sub={`₹${n(g.price_per_unit)}/${tc(g.unit)}`}
             icon={<IndianRupee className="size-4" />}
           />
           <Metric
             label={t("res.produce")}
-            value={`${Math.round(forecast.recommendedProduction)} ${g.unit}`}
+            value={`${n(Math.round(forecast.recommendedProduction))} ${tc(g.unit)}`}
             sub={t("res.stock", { n: g.stock })}
             icon={<Package className="size-4" />}
           />
           <Metric
             label={t("res.confidence")}
-            value={`${forecast.confidencePct}%`}
+            value={`${n(forecast.confidencePct)}%`}
             sub={t("res.cover", { n: forecast.weeksOfCover.toFixed(1) })}
             icon={<Target className="size-4" />}
           />
@@ -308,7 +308,7 @@ function Result({
         <div className="surface-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold">{t("res.chartTitle", { name: g.name })}</h3>
+              <h3 className="text-lg font-semibold">{t("res.chartTitle", { name: tc(g.name) })}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{t("res.chartSub")}</p>
             </div>
             <span
@@ -350,7 +350,7 @@ function Result({
         /> : null}
 
       <div className="surface-card p-5">
-        <h3 className="text-lg font-semibold">{t("res.trends", { category: g.category })}</h3>
+        <h3 className="text-lg font-semibold">{t("res.trends", { category: tc(g.category) })}</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {trends.map((tr) => {
             const up = tr.impact.startsWith("+");
@@ -364,11 +364,11 @@ function Result({
                     up ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive"
                   }`}
                 >
-                  {tr.impact}
+                  {n(tr.impact)}
                 </span>
                 <div>
-                  <p className="text-sm font-medium">{tr.signal}</p>
-                  <p className="text-sm text-muted-foreground">{tr.detail}</p>
+                  <p className="text-sm font-medium">{tc(tr.signal)}</p>
+                  <p className="text-sm text-muted-foreground">{tc(tr.detail)}</p>
                 </div>
               </div>
             );
@@ -392,6 +392,7 @@ function Metric({
   delta?: number;
   icon: React.ReactNode;
 }) {
+  const { n } = useI18n();
   const up = (delta ?? 0) >= 0;
   return (
     <div className="bg-card p-5">
@@ -403,7 +404,7 @@ function Metric({
       <div className="mt-1 flex items-center gap-2 text-xs">
         {delta !== undefined ? (
           <span className={up ? "font-medium text-success" : "font-medium text-destructive"}>
-            {up ? "▲" : "▼"} {Math.abs(delta).toFixed(1)}%
+            {up ? "▲" : "▼"} {n(Math.abs(delta).toFixed(1))}%
           </span>
         ) : null}
         {sub ? <span className="text-muted-foreground">{sub}</span> : null}

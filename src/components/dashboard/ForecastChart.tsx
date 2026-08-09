@@ -13,10 +13,10 @@ import type { GrainForecast } from "@/lib/forecast";
 import { useI18n } from "@/lib/i18n";
 
 export function ForecastChart({ forecast }: { forecast: GrainForecast }) {
-  const { t } = useI18n();
+  const { t, n } = useI18n();
   const lastActual = forecast.points.filter((p) => p.actual !== undefined).length - 1;
   const data = forecast.points.map((p, i) => ({
-    label: p.label,
+    label: p.label.replace(/^W(\d+)$/, (_m, w: string) => `W${n(w)}`),
     actual: p.actual ?? null,
     predicted: p.actual === undefined ? p.predicted : i === lastActual ? p.actual : null,
     band: p.actual === undefined || i === lastActual ? [p.low, p.high] : null,
@@ -29,12 +29,12 @@ export function ForecastChart({ forecast }: { forecast: GrainForecast }) {
   };
 
   return (
-    <div className="chart-futuristic relative h-[320px] w-full">
+    <div className="chart-futuristic relative h-[340px] sm:h-[380px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 12, right: 10, left: -16, bottom: 0 }}>
           <defs>
             <linearGradient id="bandFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-chart-2)" stopOpacity={0.42} />
+              <stop offset="0%" stopColor="var(--color-chart-2)" stopOpacity={0.5} />
               <stop offset="100%" stopColor="var(--color-chart-2)" stopOpacity={0.02} />
             </linearGradient>
             <linearGradient id="actualStroke" x1="0" y1="0" x2="1" y2="0">
@@ -54,23 +54,24 @@ export function ForecastChart({ forecast }: { forecast: GrainForecast }) {
             </filter>
           </defs>
           <CartesianGrid
-            strokeDasharray="2 8"
+            strokeDasharray="3 6"
             stroke="var(--color-border)"
-            strokeOpacity={0.9}
+            strokeOpacity={1}
             vertical={false}
           />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
+            tick={{ fontSize: 11, fill: "var(--color-foreground)", fontWeight: 600 }}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
           />
           <YAxis
-            tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
+            tick={{ fontSize: 11, fill: "var(--color-foreground)", fontWeight: 600 }}
             tickLine={false}
             axisLine={false}
-            width={46}
+            width={52}
+            tickFormatter={(v: number) => n(v)}
           />
           <Tooltip
             cursor={{ stroke: "var(--color-chart-3)", strokeWidth: 1, strokeDasharray: "4 4" }}
@@ -83,12 +84,12 @@ export function ForecastChart({ forecast }: { forecast: GrainForecast }) {
               backdropFilter: "blur(8px)",
             }}
             formatter={(value: unknown, name: string) => {
-              if (Array.isArray(value)) return [`${value[0]} – ${value[1]}`, labels["band"]];
-              return [value as number, labels[name] ?? name];
+              if (Array.isArray(value)) return [`${n(value[0] as number)} – ${n(value[1] as number)}`, labels["band"]];
+              return [n(value as number), labels[name] ?? name];
             }}
           />
           <Legend
-            wrapperStyle={{ fontSize: "12px", paddingTop: 6 }}
+            wrapperStyle={{ fontSize: "12px", paddingTop: 8, fontWeight: 600 }}
             iconType="plainline"
             formatter={(value) => labels[value] ?? value}
           />
@@ -103,23 +104,21 @@ export function ForecastChart({ forecast }: { forecast: GrainForecast }) {
           <Line
             type="monotone"
             dataKey="actual"
-            stroke="url(#actualStroke)"
-            strokeWidth={3}
+            stroke="var(--color-chart-1)"
+            strokeWidth={4}
             dot={false}
             connectNulls
-            filter="url(#lineGlow)"
             isAnimationActive={false}
           />
           <Line
             type="monotone"
             dataKey="predicted"
-            stroke="url(#predStroke)"
-            strokeWidth={3}
-            strokeDasharray="6 5"
-            dot={{ r: 3, strokeWidth: 0, fill: "var(--color-chart-4)" }}
+            stroke="var(--color-chart-4)"
+            strokeWidth={4}
+            strokeDasharray="7 5"
+            dot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)", fill: "var(--color-chart-4)" }}
             activeDot={{ r: 5 }}
             connectNulls
-            filter="url(#lineGlow)"
             isAnimationActive={false}
           />
         </ComposedChart>
