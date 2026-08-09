@@ -594,11 +594,40 @@ const DICTS: Record<Lang, Dict> = {
 };
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
+/** Localises any free text coming from the database or the forecast engine. */
+export type TranslateContent = (text: string | undefined | null) => string;
+/** Rewrites digits inside a value into the script of the active language. */
+export type LocalizeNumber = (value: string | number | undefined | null) => string;
 
-const I18nContext = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: Translate }>({
+/** Native digit sets. Latin digits stay for languages that use them in daily life. */
+const DIGITS: Partial<Record<Lang, string>> = {
+  mr: "०१२३४५६७८९",
+  bho: "०१२३४५६७८९",
+  hry: "०१२३४५६७८९",
+  ta: "௦௧௨௩௪௫௬௭௮௯",
+  te: "౦౧౨౩౪౫౬౭౮౯",
+  kn: "೦೧೨೩೪೫೬೭೮೯",
+  ml: "൦൧൨൩൪൫൬൭൮൯",
+};
+
+export function localizeDigits(input: string, lang: Lang): string {
+  const set = DIGITS[lang];
+  if (!set) return input;
+  return input.replace(/[0-9]/g, (d) => set[Number(d)]!);
+}
+
+const I18nContext = createContext<{
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: Translate;
+  tc: TranslateContent;
+  n: LocalizeNumber;
+}>({
   lang: "en",
   setLang: () => {},
   t: (k) => en[k] ?? k,
+  tc: (s) => s ?? "",
+  n: (v) => (v === undefined || v === null ? "" : String(v)),
 });
 
 const STORAGE_KEY = "ruralai.lang";
@@ -624,18 +653,31 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = useCallback<Translate>(
     (key, params) => {
       const raw = DICTS[lang][key] ?? en[key] ?? key;
-      if (!params) return raw;
-      return raw.replace(/\{(\w+)\}/g, (_m, k: string) =>
-        params[k] === undefined ? `{${k}}` : String(params[k]),
-      );
+      const filled = params
+        ? raw.replace(/\{(\w+)\}/g, (_m, k: string) =>
+            params[k] === undefined ? `{${k}}` : String(params[k]),
+          )
+        : raw;
+      return localizeDigits(filled, lang);
     },
     [lang],
   );
 
-  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
+  const tc = useCallback<TranslateContent>(
+    (text) => (text ? localizeDigits(tx(text, lang), lang) : ""),
+    [lang],
+  );
+
+  const n = useCallback<LocalizeNumber>(
+    (value) => (value === undefined || value === null ? "" : localizeDigits(String(value), lang)),
+    [lang],
+  );
+
+  const value = useMemo(() => ({ lang, setLang, t, tc, n }), [lang, setLang, t, tc, n]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 export function useI18n() {
   return useContext(I18nContext);
 }
+
