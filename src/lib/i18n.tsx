@@ -14,6 +14,7 @@ import {
   hry as hryExtra,
   NEW_KEYS_EN,
 } from "@/lib/i18n-langs";
+import { tx } from "@/lib/dyn-i18n";
 
 export type Lang = "en" | "mr" | "ta" | "te" | "kn" | "ml" | "bho" | "hry";
 
