@@ -244,7 +244,7 @@ function Result({
   const [plan, setPlan] = useState<LandPlan | null>(null);
   const g = forecast.grain;
   const trends = [...(CATEGORY_TRENDS[g.category] ?? []), ...COMMON_TRENDS];
-  const actions = actionList(forecast, t as Translate);
+  const actions = actionList(forecast, t as Translate, tc);
 
   const downloadReport = () => {
     downloadForecastReport({ forecast, actions, landPlan: plan, t: t as Translate, lang });

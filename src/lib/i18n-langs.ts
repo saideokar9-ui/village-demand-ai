@@ -6,6 +6,9 @@ export type Dict = Record<string, string>;
 
 /* ---------------------------------------------------------------- Kannada */
 export const kn: Dict = {
+  "chart.actual": "ವಾಸ್ತವ",
+  "chart.forecast": "AI ಮುನ್ಸೂಚನೆ",
+  "chart.range": "ವಿಶ್ವಾಸ ವ್ಯಾಪ್ತಿ",
   "nav.home": "ಮುಖಪುಟ",
   "nav.farming": "ಕೃಷಿ",
   "nav.dairy": "ಹೈನುಗಾರಿಕೆ",
@@ -45,6 +48,9 @@ export const kn: Dict = {
 
 /* -------------------------------------------------------------- Malayalam */
 export const ml: Dict = {
+  "chart.actual": "യഥാർത്ഥം",
+  "chart.forecast": "AI പ്രവചനം",
+  "chart.range": "വിശ്വാസ പരിധി",
   "nav.home": "ഹോം",
   "nav.farming": "കൃഷി",
   "nav.dairy": "ക്ഷീരം",
@@ -84,6 +90,9 @@ export const ml: Dict = {
 
 /* --------------------------------------------------------------- Bhojpuri */
 export const bho: Dict = {
+  "chart.actual": "असली",
+  "chart.forecast": "AI अनुमान",
+  "chart.range": "भरोसा दायरा",
   "nav.home": "मुख्य पन्ना",
   "nav.farming": "खेती",
   "nav.dairy": "दूध-दही",
@@ -123,6 +132,9 @@ export const bho: Dict = {
 
 /* --------------------------------------------------------------- Haryanvi */
 export const hry: Dict = {
+  "chart.actual": "असली",
+  "chart.forecast": "AI अंदाजा",
+  "chart.range": "भरोसा दायरा",
   "nav.home": "मुख्य पन्ना",
   "nav.farming": "खेती",
   "nav.dairy": "दूध-डेयरी",

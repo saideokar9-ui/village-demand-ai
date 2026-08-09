@@ -171,6 +171,9 @@ const en: Dict = {
 };
 
 const mr: Dict = {
+  "chart.actual": "प्रत्यक्ष",
+  "chart.forecast": "एआय अंदाज",
+  "chart.range": "विश्वास पट्टा",
   "app.tagline": "गाव उद्योगांसाठी एआय मागणी अंदाज",
 
   "nav.home": "मुख्यपृष्ठ",
@@ -308,6 +311,9 @@ const mr: Dict = {
 };
 
 const ta: Dict = {
+  "chart.actual": "உண்மையானது",
+  "chart.forecast": "AI கணிப்பு",
+  "chart.range": "நம்பிக்கை வரம்பு",
   "app.tagline": "கிராம நிறுவனங்களுக்கான AI தேவை முன்னறிவிப்பு",
 
   "nav.home": "முகப்பு",
@@ -445,6 +451,9 @@ const ta: Dict = {
 };
 
 const te: Dict = {
+  "chart.actual": "వాస్తవం",
+  "chart.forecast": "AI అంచనా",
+  "chart.range": "విశ్వాస పరిధి",
   "app.tagline": "గ్రామ సంస్థల కోసం AI డిమాండ్ అంచనా",
 
   "nav.home": "హోమ్",

@@ -139,7 +139,7 @@ export function LandPlanner({
             </div>
 
             <ul className="space-y-2.5">
-              {planSteps(plan, forecast, t as Translate).map((s, i) => (
+              {planSteps(plan, forecast, t as Translate, tc).map((s, i) => (
                 <li key={i} className="flex gap-2.5 rounded-xl bg-secondary/40 px-3 py-2.5 text-sm">
                   <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full gradient-harvest text-[11px] font-semibold text-accent-foreground">
                     {n(i + 1)}
