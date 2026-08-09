@@ -19,7 +19,7 @@ export function LandPlanner({
   forecast: GrainForecast;
   onPlanChange?: (plan: LandPlan | null) => void;
 }) {
-  const { t } = useI18n();
+  const { t, tc, n } = useI18n();
   const [size, setSize] = useState("2");
   const [unit, setUnit] = useState<LandUnit>("acre");
 
@@ -50,7 +50,7 @@ export function LandPlanner({
             <h3 className="text-lg font-semibold text-primary-foreground">{t("land.title")}</h3>
           </div>
           <p className="mt-1 text-sm text-primary-foreground/80">
-            {t("land.sub", { name: g.name })}
+            {t("land.sub", { name: tc(g.name) })}
           </p>
         </div>
       </div>
@@ -81,7 +81,9 @@ export function LandPlanner({
             ))}
           </div>
           {acres > 0 ? (
-            <span className="text-xs text-muted-foreground">= {acres.toFixed(2)} acres</span>
+            <span className="text-xs text-muted-foreground">
+              = {n(acres.toFixed(2))} {tc("acres")}
+            </span>
           ) : null}
         </div>
 
@@ -95,19 +97,19 @@ export function LandPlanner({
               <Cell
                 icon={<Scale className="size-4" />}
                 label={t("land.harvest")}
-                value={`${plan.expectedYield.toFixed(1)} ${g.unit}`}
-                sub={`${plan.lowYield.toFixed(1)}–${plan.highYield.toFixed(1)} range`}
+                value={`${n(plan.expectedYield.toFixed(1))} ${tc(g.unit)}`}
+                sub={`${n(plan.lowYield.toFixed(1))}–${n(plan.highYield.toFixed(1))} ${tc("range")}`}
               />
               <Cell
                 icon={<Wallet className="size-4" />}
                 label={t("land.cost")}
-                value={formatINR(plan.inputCost)}
-                sub={`${t("land.seed")}: ${Math.round(plan.seedKg)} kg`}
+                value={n(formatINR(plan.inputCost))}
+                sub={`${t("land.seed")}: ${n(Math.round(plan.seedKg))} ${tc("kg")}`}
               />
               <Cell
                 icon={<Coins className="size-4" />}
                 label={t("land.profit")}
-                value={formatINR(plan.netProfit)}
+                value={n(formatINR(plan.netProfit))}
                 sub={t("land.perAcre", { v: formatINR(plan.profitPerAcre) })}
                 positive={plan.netProfit >= 0}
               />
@@ -115,14 +117,14 @@ export function LandPlanner({
                 icon={<CalendarClock className="size-4" />}
                 label={t("land.harvestBy", { m: "" })}
                 value={harvestLabel(plan, t as Translate)}
-                sub={`${plan.spec.daysToHarvest} days crop`}
+                sub={`${n(plan.spec.daysToHarvest)} ${tc("days crop")}`}
               />
             </div>
 
             <div className="rounded-xl bg-secondary/50 px-4 py-3 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-medium">{t("land.coverage", { n: Math.round(plan.demandCoveragePct) })}</span>
-                <span className="font-semibold">{Math.round(plan.demandCoveragePct)}%</span>
+                <span className="font-semibold">{n(Math.round(plan.demandCoveragePct))}%</span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
                 <div
@@ -131,8 +133,8 @@ export function LandPlanner({
                 />
               </div>
               <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Droplets className="size-3.5" /> {plan.spec.waterNeed} · sowing window{" "}
-                {plan.spec.sowingWindow}
+                <Droplets className="size-3.5" /> {tc(plan.spec.waterNeed)} · {tc("sowing window")}{" "}
+                {tc(plan.spec.sowingWindow)}
               </p>
             </div>
 
@@ -140,7 +142,7 @@ export function LandPlanner({
               {planSteps(plan, forecast, t as Translate).map((s, i) => (
                 <li key={i} className="flex gap-2.5 rounded-xl bg-secondary/40 px-3 py-2.5 text-sm">
                   <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full gradient-harvest text-[11px] font-semibold text-accent-foreground">
-                    {i + 1}
+                    {n(i + 1)}
                   </span>
                   <span>{s}</span>
                 </li>
